@@ -106,42 +106,35 @@ const OFFLINE_STATUSES = new Set([
 ]);
 
 
+
 const REPORT_HTML = `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="robots" content="index, follow">
 <meta name="theme-color" content="#090d18">
 
 <title>Report a Problem | BlueRank Services</title>
 
-<meta name="description" content="Report website downtime, service interruptions, API errors and technical problems to the BlueRank Services support team.">
-
-<meta name="robots" content="index, follow">
-<meta name="theme-color" content="#090d18">
+<meta name="description" content="Report website downtime, service interruptions, API errors and technical problems to BlueRank Services.">
 
 <link rel="canonical" href="https://tjuepost.pages.dev/report">
 <link rel="icon" href="/static/favicon.ico">
 <link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
 
-<!-- Open Graph / Facebook / Discord -->
 <meta property="og:site_name" content="BlueRank">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="Report a Problem | BlueRank">
-<meta property="og:description" content="Experiencing downtime or technical issues? Submit a report to the BlueRank Services support team.">
+<meta property="og:description" content="Submit a report to the BlueRank Services support team.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://tjuepost.pages.dev/report">
 <meta property="og:image" content="https://tjuepost.pages.dev/static/og-image.png">
-<meta property="og:image:alt" content="BlueRank Services Support Center">
-<meta property="og:image:type" content="image/png">
 
-<!-- Twitter / X -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Report a Problem | BlueRank">
-<meta name="twitter:description" content="Report downtime, errors and technical issues to BlueRank Services.">
+<meta name="twitter:description" content="Report downtime, errors and technical issues.">
 <meta name="twitter:image" content="https://tjuepost.pages.dev/static/og-image.png">
-<meta name="twitter:image:alt" content="BlueRank Services Support Center">
 
 <style>
 :root{
@@ -159,17 +152,39 @@ const REPORT_HTML = `<!DOCTYPE html>
   margin:0;
   padding:0;
   box-sizing:border-box;
+  min-width:0;
+}
+
+html{
+  width:100%;
+  min-height:100%;
+  overflow-x:hidden;
+  scroll-behavior:smooth;
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
 }
 
 body{
-  font-family:Inter,'Segoe UI',Arial,sans-serif;
+  width:100%;
+  min-width:320px;
   min-height:100vh;
+  min-height:100dvh;
+  font-family:Inter,'Segoe UI',Arial,sans-serif;
+
   background:
     radial-gradient(ellipse at 10% 10%,#32fc8d15,transparent 35%),
     radial-gradient(ellipse at 90% 80%,#6757f525,transparent 40%),
     var(--bg);
+
   color:var(--white);
-  padding:40px 18px;
+
+  padding-top:max(40px,env(safe-area-inset-top));
+  padding-bottom:max(40px,env(safe-area-inset-bottom));
+  padding-left:max(18px,env(safe-area-inset-left));
+  padding-right:max(18px,env(safe-area-inset-right));
+
+  overflow-x:hidden;
+  -webkit-tap-highlight-color:transparent;
 }
 
 body::before{
@@ -177,12 +192,12 @@ body::before{
   position:fixed;
   inset:0;
   pointer-events:none;
-  background-image:
-    radial-gradient(#ffffff09 1px,transparent 1px);
+  background-image:radial-gradient(#ffffff09 1px,transparent 1px);
   background-size:28px 28px;
 }
 
 .container{
+  width:100%;
   max-width:760px;
   margin:auto;
   position:relative;
@@ -195,7 +210,9 @@ body::before{
   display:flex;
   align-items:center;
   justify-content:space-between;
+  gap:12px;
   margin-bottom:40px;
+  width:100%;
 }
 
 .brand{
@@ -207,6 +224,7 @@ body::before{
 .logo{
   width:43px;
   height:43px;
+  flex-shrink:0;
   border-radius:13px;
   display:grid;
   place-items:center;
@@ -238,17 +256,21 @@ body::before{
   font-size:11px;
   font-weight:750;
   letter-spacing:1px;
+  white-space:nowrap;
+  flex-shrink:0;
 }
 
 /* MAIN CARD */
 
 .card{
+  width:100%;
   background:linear-gradient(145deg,#141d2e,#101624);
   border:1px solid #ffffff12;
   border-radius:23px;
   padding:38px;
   box-shadow:0 25px 90px #0007;
   animation:appear .6s ease;
+  overflow:hidden;
 }
 
 @keyframes appear{
@@ -282,11 +304,12 @@ body::before{
 }
 
 h1{
-  font-size:clamp(30px,6vw,43px);
+  font-size:clamp(29px,6vw,43px);
   font-weight:850;
   letter-spacing:-1.5px;
   line-height:1.15;
   margin-bottom:13px;
+  overflow-wrap:break-word;
 }
 
 .gradient-text{
@@ -312,10 +335,12 @@ h1{
   border-radius:13px;
   padding:16px;
   margin:28px 0;
+  width:100%;
 }
 
 .notice-icon{
   font-size:21px;
+  flex-shrink:0;
 }
 
 .notice strong{
@@ -345,6 +370,7 @@ h1{
 .section-number{
   width:27px;
   height:27px;
+  flex-shrink:0;
   display:grid;
   place-items:center;
   background:#6757f525;
@@ -352,6 +378,9 @@ h1{
   border-radius:8px;
   font-size:12px;
 }
+</style>
+</head>
+
 
 /* FORM */
 
@@ -383,25 +412,34 @@ label{
   letter-spacing:.5px;
 }
 
-input,select,textarea{
+input,
+select,
+textarea{
+  display:block;
   width:100%;
+  max-width:100%;
+  min-height:48px;
   background:var(--field);
   border:1px solid var(--border);
   color:var(--white);
   padding:14px 15px;
   border-radius:11px;
   font-family:inherit;
-  font-size:13px;
+  font-size:16px;
   outline:none;
   transition:border .2s,box-shadow .2s;
+  touch-action:manipulation;
 }
 
-input:focus,select:focus,textarea:focus{
+input:focus,
+select:focus,
+textarea:focus{
   border-color:var(--purple);
   box-shadow:0 0 0 3px #6757f522;
 }
 
-input::placeholder,textarea::placeholder{
+input::placeholder,
+textarea::placeholder{
   color:#69778e;
 }
 
@@ -415,13 +453,15 @@ select option{
 }
 
 textarea{
-  min-height:115px;
+  min-height:120px;
   resize:vertical;
   line-height:1.7;
 }
 
 input[type="datetime-local"]{
   color-scheme:dark;
+  -webkit-appearance:auto;
+  appearance:auto;
 }
 
 .hint{
@@ -440,21 +480,29 @@ input[type="datetime-local"]{
 /* SUBMIT */
 
 .submit-btn{
+  display:block;
   width:100%;
-  padding:16px;
+  min-height:54px;
+  padding:16px 20px;
   border:0;
   border-radius:12px;
   background:linear-gradient(110deg,var(--green),#8d79ff);
   color:#07130d;
-  font-size:14px;
+  font-size:15px;
   font-weight:850;
   cursor:pointer;
   transition:transform .2s,filter .2s;
+  touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;
 }
 
 .submit-btn:hover{
   transform:translateY(-2px);
   filter:brightness(1.08);
+}
+
+.submit-btn:active{
+  transform:scale(.985);
 }
 
 .submit-btn:disabled{
@@ -531,24 +579,209 @@ input[type="datetime-local"]{
 
 /* MOBILE */
 
-@media(max-width:600px){
-  body{padding:22px 12px}
-  .card{padding:25px 19px;border-radius:17px}
-  .header{margin-bottom:27px}
-  .header-badge{font-size:9px;padding:8px}
-  .brand-name{font-size:14px}
-  h1{font-size:32px}
+@media screen and (max-width:600px){
+
+  body{
+    padding-top:max(18px,env(safe-area-inset-top));
+    padding-bottom:max(22px,env(safe-area-inset-bottom));
+    padding-left:max(12px,env(safe-area-inset-left));
+    padding-right:max(12px,env(safe-area-inset-right));
+  }
+
+  .container{
+    max-width:100%;
+  }
+
+  .header{
+    margin-bottom:27px;
+    gap:8px;
+  }
+
+  .brand{
+    gap:9px;
+  }
+
+  .logo{
+    width:39px;
+    height:39px;
+    font-size:21px;
+  }
+
+  .brand-name{
+    font-size:13px;
+    letter-spacing:1.5px;
+  }
+
+  .brand-sub{
+    font-size:9px;
+    letter-spacing:1.5px;
+  }
+
+  .header-badge{
+    font-size:9px;
+    padding:8px 9px;
+    letter-spacing:.5px;
+  }
+
+  .card{
+    padding:25px 19px;
+    border-radius:17px;
+  }
+
+  h1{
+    font-size:clamp(29px,8vw,35px);
+    letter-spacing:-1px;
+  }
+
+  .intro{
+    font-size:13px;
+    line-height:1.8;
+  }
+
+  .notice{
+    padding:13px;
+    gap:10px;
+    margin:23px 0;
+  }
+
+  .notice p{
+    font-size:12px;
+  }
+
+  .section-title{
+    font-size:14px;
+    margin-bottom:20px;
+  }
+
+  .field{
+    margin-bottom:21px;
+  }
+
+  label{
+    font-size:12px;
+  }
+
+  input,
+  select,
+  textarea{
+    padding:14px 12px;
+    font-size:16px;
+    border-radius:11px;
+  }
+
+  textarea{
+    min-height:115px;
+  }
+
+  .divider{
+    margin:25px 0;
+  }
+
+  .submit-btn{
+    min-height:55px;
+    font-size:14px;
+  }
+
+  .privacy{
+    font-size:10px;
+  }
+
+  .footer{
+    font-size:10px;
+    padding:22px 5px;
+  }
 }
-</style>
-</head>
+
+/* EXTRA SMALL PHONES */
+
+@media screen and (max-width:360px){
+
+  body{
+    padding-left:9px;
+    padding-right:9px;
+  }
+
+  .card{
+    padding:22px 14px;
+  }
+
+  .header-badge{
+    font-size:8px;
+    padding:7px;
+  }
+
+  .brand-name{
+    font-size:12px;
+  }
+
+  h1{
+    font-size:28px;
+  }
+
+  .section-title{
+    font-size:13px;
+  }
+}
+
+/* TABLETS */
+
+@media screen and (min-width:601px) and (max-width:1024px){
+
+  body{
+    padding:35px 24px;
+  }
+
+  .container{
+    max-width:760px;
+  }
+
+  .card{
+    padding:32px;
+  }
+}
+
+/* LANDSCAPE MOBILE */
+
+@media screen and (max-height:500px) and (orientation:landscape){
+
+  body{
+    padding-top:15px;
+    padding-bottom:15px;
+  }
+
+  .header{
+    margin-bottom:18px;
+  }
+
+  .card{
+    padding:22px;
+  }
+}
+
+/* ACCESSIBILITY */
+
+@media (prefers-reduced-motion:reduce){
+
+  *,
+  *::before,
+  *::after{
+    scroll-behavior:auto !important;
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;
+  }
+}
+
 
 <body>
 
 <div class="container">
 
 <header class="header">
+
   <div class="brand">
     <div class="logo">B</div>
+
     <div>
       <div class="brand-name">BLUERANK</div>
       <div class="brand-sub">SERVICES</div>
@@ -556,6 +789,7 @@ input[type="datetime-local"]{
   </div>
 
   <div class="header-badge">✦ SUPPORT CENTER</div>
+
 </header>
 
 <main class="card">
@@ -575,15 +809,19 @@ input[type="datetime-local"]{
 </p>
 
 <div class="notice">
+
   <div class="notice-icon">🛡️</div>
+
   <div>
     <strong>Your report matters</strong>
+
     <p>
       Every report is reviewed by the BlueRank team.
       Please provide accurate information to help us
       investigate your issue.
     </p>
   </div>
+
 </div>
 
 <form
@@ -599,6 +837,7 @@ input[type="datetime-local"]{
 </div>
 
 <div class="field">
+
 <label for="service">
   Which service is affected?
   <span class="required">* REQUIRED</span>
@@ -611,10 +850,14 @@ input[type="datetime-local"]{
   <option value="BlueRank Discord Bot">BlueRank Discord Bot</option>
 </select>
 
-<p class="hint">Select the service where you experienced the problem.</p>
+<p class="hint">
+  Select the service where you experienced the problem.
+</p>
+
 </div>
 
 <div class="field">
+
 <label for="description">
   What is happening?
   <span class="required">* REQUIRED</span>
@@ -631,9 +874,11 @@ input[type="datetime-local"]{
   Explain what happened, what you expected and
   what actually happened.
 </p>
+
 </div>
 
 <div class="field">
+
 <label for="start">
   When did the issue start?
   <span class="required">* REQUIRED</span>
@@ -655,9 +900,11 @@ input[type="datetime-local"]{
   Provide the approximate date and time when
   you first noticed the problem.
 </p>
+
 </div>
 
 <div class="field">
+
 <label for="ongoing">
   Is the issue still happening?
   <span class="required">* REQUIRED</span>
@@ -672,6 +919,7 @@ input[type="datetime-local"]{
 <p class="hint">
   Let us know whether the service is still affected.
 </p>
+
 </div>
 
 <div class="divider"></div>
@@ -682,6 +930,7 @@ input[type="datetime-local"]{
 </div>
 
 <div class="field">
+
 <label for="error">
   Error message
   <span class="optional">OPTIONAL</span>
@@ -696,9 +945,11 @@ input[type="datetime-local"]{
 <p class="hint">
   If you received an error message, include it here.
 </p>
+
 </div>
 
 <div class="field">
+
 <label for="discord">
   Discord username
   <span class="optional">OPTIONAL</span>
@@ -707,15 +958,19 @@ input[type="datetime-local"]{
 <input
   id="discord"
   name="entry.780460499"
+  type="text"
+  autocomplete="off"
   placeholder="Your Discord username"
 >
 
 <p class="hint">
   We can use this to contact you if necessary.
 </p>
+
 </div>
 
 <div class="field">
+
 <label for="email">
   Email address
   <span class="optional">OPTIONAL</span>
@@ -725,6 +980,7 @@ input[type="datetime-local"]{
   id="email"
   name="entry.1950477931"
   type="email"
+  autocomplete="email"
   placeholder="you@example.com"
 >
 
@@ -732,9 +988,11 @@ input[type="datetime-local"]{
   Provide an email address if you would like us
   to receive follow-up questions.
 </p>
+
 </div>
 
 <div class="field">
+
 <label for="additional">
   Additional information
   <span class="optional">OPTIONAL</span>
@@ -747,8 +1005,9 @@ input[type="datetime-local"]{
 ></textarea>
 
 <p class="hint">
-  Any other details that might help our investigation.
+  Any other details that might help your investigation.
 </p>
+
 </div>
 
 <div class="divider"></div>
@@ -765,27 +1024,42 @@ input[type="datetime-local"]{
 
 </form>
 
-<div id="success" role="status">
+
+<div id="success" role="status" aria-live="polite">
+
   <div class="success-icon">✓</div>
+
   <h2>Report submitted!</h2>
+
   <p>
     Thank you for helping us improve BlueRank.
     Your report has been sent to our reporting form.
     Our team will review the information.
   </p>
-  <a class="back-link" href="/report">Submit another report →</a>
+
+  <a class="back-link" href="/report">
+    Submit another report →
+  </a>
+
 </div>
 
 </main>
 
 <footer class="footer">
+
   <strong>BLUERANK SERVICES</strong><br>
   Customer Support & Incident Reporting<br>
   © BlueRank Services
+
   <br>
-  <a class="back-link" href="https://bluerankservices.statuspage.io/">
+
+  <a
+    class="back-link"
+    href="https://bluerankservices.statuspage.io/"
+  >
     View Service Status →
   </a>
+
 </footer>
 
 </div>
@@ -818,6 +1092,7 @@ form.addEventListener("submit",function(event){
     date.replace("T"," ");
 
   submitted = true;
+
   button.disabled = true;
   button.textContent = "Submitting report...";
 
