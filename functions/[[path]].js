@@ -110,173 +110,741 @@ const REPORT_HTML = `<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex">
-<title>Report a Problem - BlueRank</title>
+<meta name="theme-color" content="#090d18">
+
+<title>Report a Problem | BlueRank Services</title>
+
+<meta name="description" content="Report website downtime, service interruptions, API errors and technical problems to the BlueRank Services support team.">
+
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#090d18">
+
+<link rel="canonical" href="https://tjuepost.pages.dev/report">
+<link rel="icon" href="/static/favicon.ico">
+<link rel="apple-touch-icon" href="/static/apple-touch-icon.png">
+
+<!-- Open Graph / Facebook / Discord -->
+<meta property="og:site_name" content="BlueRank">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Report a Problem | BlueRank">
+<meta property="og:description" content="Experiencing downtime or technical issues? Submit a report to the BlueRank Services support team.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tjuepost.pages.dev/report">
+<meta property="og:image" content="https://tjuepost.pages.dev/static/og-image.png">
+<meta property="og:image:alt" content="BlueRank Services Support Center">
+<meta property="og:image:type" content="image/png">
+
+<!-- Twitter / X -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Report a Problem | BlueRank">
+<meta name="twitter:description" content="Report downtime, errors and technical issues to BlueRank Services.">
+<meta name="twitter:image" content="https://tjuepost.pages.dev/static/og-image.png">
+<meta name="twitter:image:alt" content="BlueRank Services Support Center">
+
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --green:#32fc8d;
+  --purple:#6757f5;
+  --bg:#090d18;
+  --panel:#111827;
+  --field:#172236;
+  --border:#263449;
+  --muted:#8995aa;
+  --white:#f7f9ff;
+}
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
 body{
-font-family:'Segoe UI',Arial,sans-serif;
-min-height:100vh;
-background:linear-gradient(135deg,#32fc8d,#6757f5);
-display:flex;align-items:center;justify-content:center;
-padding:25px 15px;color:#222
+  font-family:Inter,'Segoe UI',Arial,sans-serif;
+  min-height:100vh;
+  background:
+    radial-gradient(ellipse at 10% 10%,#32fc8d15,transparent 35%),
+    radial-gradient(ellipse at 90% 80%,#6757f525,transparent 40%),
+    var(--bg);
+  color:var(--white);
+  padding:40px 18px;
 }
+
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  background-image:
+    radial-gradient(#ffffff09 1px,transparent 1px);
+  background-size:28px 28px;
+}
+
 .container{
-max-width:650px;width:100%;background:#fff;
-border-radius:20px;padding:38px;
-box-shadow:0 20px 60px #0003
+  max-width:760px;
+  margin:auto;
+  position:relative;
+  z-index:1;
 }
-.brand{font-weight:800;color:#6757f5;letter-spacing:2px;margin-bottom:25px}
+
+/* HEADER */
+
+.header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:40px;
+}
+
+.brand{
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+.logo{
+  width:43px;
+  height:43px;
+  border-radius:13px;
+  display:grid;
+  place-items:center;
+  background:linear-gradient(135deg,#32fc8d,#6757f5);
+  color:#07130d;
+  font-size:23px;
+  font-weight:900;
+}
+
+.brand-name{
+  font-size:17px;
+  font-weight:850;
+  letter-spacing:2px;
+}
+
+.brand-sub{
+  color:var(--muted);
+  font-size:10px;
+  letter-spacing:2px;
+  margin-top:3px;
+}
+
+.header-badge{
+  padding:9px 13px;
+  border:1px solid #32fc8d45;
+  background:#32fc8d10;
+  color:var(--green);
+  border-radius:50px;
+  font-size:11px;
+  font-weight:750;
+  letter-spacing:1px;
+}
+
+/* MAIN CARD */
+
+.card{
+  background:linear-gradient(145deg,#141d2e,#101624);
+  border:1px solid #ffffff12;
+  border-radius:23px;
+  padding:38px;
+  box-shadow:0 25px 90px #0007;
+  animation:appear .6s ease;
+}
+
+@keyframes appear{
+  from{
+    opacity:0;
+    transform:translateY(15px);
+  }
+  to{
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+
+.eyebrow{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  color:var(--green);
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:2px;
+  margin-bottom:17px;
+}
+
+.dot{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--green);
+  box-shadow:0 0 12px var(--green);
+}
+
 h1{
-font-size:32px;margin-bottom:10px;
-background:linear-gradient(135deg,#32c978,#6757f5);
--webkit-background-clip:text;-webkit-text-fill-color:transparent
+  font-size:clamp(30px,6vw,43px);
+  font-weight:850;
+  letter-spacing:-1.5px;
+  line-height:1.15;
+  margin-bottom:13px;
 }
-.subtitle{color:#777;line-height:1.6;margin-bottom:28px}
-.field{margin-bottom:20px}
-label{display:block;font-weight:650;font-size:14px;margin-bottom:9px}
+
+.gradient-text{
+  background:linear-gradient(100deg,var(--green),#9c8cff);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+
+.intro{
+  color:#9ba8bd;
+  font-size:14px;
+  line-height:1.8;
+  max-width:540px;
+}
+
+.notice{
+  display:flex;
+  align-items:flex-start;
+  gap:13px;
+  background:#32fc8d09;
+  border:1px solid #32fc8d25;
+  border-radius:13px;
+  padding:16px;
+  margin:28px 0;
+}
+
+.notice-icon{
+  font-size:21px;
+}
+
+.notice strong{
+  display:block;
+  font-size:13px;
+  margin-bottom:5px;
+  color:var(--green);
+}
+
+.notice p{
+  font-size:12px;
+  color:#9ba8bd;
+  line-height:1.7;
+}
+
+/* SECTION */
+
+.section-title{
+  font-size:15px;
+  font-weight:800;
+  margin-bottom:23px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.section-number{
+  width:27px;
+  height:27px;
+  display:grid;
+  place-items:center;
+  background:#6757f525;
+  color:#a99eff;
+  border-radius:8px;
+  font-size:12px;
+}
+
+/* FORM */
+
+.field{
+  margin-bottom:23px;
+}
+
+label{
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:8px;
+  font-size:13px;
+  font-weight:750;
+  margin-bottom:10px;
+}
+
+.required{
+  color:#ff8585;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.5px;
+}
+
+.optional{
+  color:var(--green);
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.5px;
+}
+
 input,select,textarea{
-width:100%;padding:13px;border:1px solid #ddd;
-border-radius:9px;font:inherit;font-size:14px;background:white
+  width:100%;
+  background:var(--field);
+  border:1px solid var(--border);
+  color:var(--white);
+  padding:14px 15px;
+  border-radius:11px;
+  font-family:inherit;
+  font-size:13px;
+  outline:none;
+  transition:border .2s,box-shadow .2s;
 }
+
 input:focus,select:focus,textarea:focus{
-outline:2px solid #6757f555;border-color:#6757f5
+  border-color:var(--purple);
+  box-shadow:0 0 0 3px #6757f522;
 }
-textarea{min-height:110px;resize:vertical}
-button{
-width:100%;padding:15px;border:0;border-radius:10px;
-background:linear-gradient(135deg,#32c978,#6757f5);
-color:white;font-size:15px;font-weight:700;cursor:pointer
+
+input::placeholder,textarea::placeholder{
+  color:#69778e;
 }
-button:disabled{opacity:.6;cursor:wait}
+
+select{
+  cursor:pointer;
+}
+
+select option{
+  background:#172236;
+  color:white;
+}
+
+textarea{
+  min-height:115px;
+  resize:vertical;
+  line-height:1.7;
+}
+
+input[type="datetime-local"]{
+  color-scheme:dark;
+}
+
+.hint{
+  color:#748198;
+  font-size:11px;
+  margin-top:9px;
+  line-height:1.6;
+}
+
+.divider{
+  height:1px;
+  background:#ffffff12;
+  margin:30px 0;
+}
+
+/* SUBMIT */
+
+.submit-btn{
+  width:100%;
+  padding:16px;
+  border:0;
+  border-radius:12px;
+  background:linear-gradient(110deg,var(--green),#8d79ff);
+  color:#07130d;
+  font-size:14px;
+  font-weight:850;
+  cursor:pointer;
+  transition:transform .2s,filter .2s;
+}
+
+.submit-btn:hover{
+  transform:translateY(-2px);
+  filter:brightness(1.08);
+}
+
+.submit-btn:disabled{
+  opacity:.6;
+  cursor:wait;
+  transform:none;
+}
+
+.privacy{
+  text-align:center;
+  color:#718097;
+  font-size:11px;
+  line-height:1.7;
+  margin-top:17px;
+}
+
+/* SUCCESS */
+
 #success{
-display:none;background:#e9fff2;color:#168348;
-padding:22px;border-radius:12px;text-align:center;line-height:1.7
+  display:none;
+  padding:35px 20px;
+  text-align:center;
+  background:#32fc8d0b;
+  border:1px solid #32fc8d30;
+  border-radius:16px;
 }
+
+.success-icon{
+  width:65px;
+  height:65px;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  background:#32fc8d18;
+  color:var(--green);
+  font-size:30px;
+  margin:0 auto 20px;
+}
+
+#success h2{
+  font-size:23px;
+  margin-bottom:12px;
+}
+
+#success p{
+  color:#9ba8bd;
+  font-size:13px;
+  line-height:1.8;
+}
+
 .footer{
-margin-top:25px;padding-top:20px;border-top:1px solid #eee;
-text-align:center;color:#999;font-size:12px
+  text-align:center;
+  padding:25px 10px;
+  color:#68758b;
+  font-size:11px;
+  line-height:2;
 }
-@media(max-width:500px){.container{padding:25px 20px}h1{font-size:27px}}
+
+.footer strong{
+  color:#a6b0c1;
+}
+
+.back-link{
+  display:inline-block;
+  margin-top:10px;
+  color:var(--green);
+  text-decoration:none;
+  font-weight:700;
+}
+
+.back-link:hover{
+  text-decoration:underline;
+}
+
+/* MOBILE */
+
+@media(max-width:600px){
+  body{padding:22px 12px}
+  .card{padding:25px 19px;border-radius:17px}
+  .header{margin-bottom:27px}
+  .header-badge{font-size:9px;padding:8px}
+  .brand-name{font-size:14px}
+  h1{font-size:32px}
+}
 </style>
 </head>
+
 <body>
-<main class="container">
-<div class="brand">BLUERANK SERVICES</div>
-<h1>Report a Problem</h1>
-<p class="subtitle">
-Experiencing issues with one of our services?
-Tell us what happened and our team will investigate.
+
+<div class="container">
+
+<header class="header">
+  <div class="brand">
+    <div class="logo">B</div>
+    <div>
+      <div class="brand-name">BLUERANK</div>
+      <div class="brand-sub">SERVICES</div>
+    </div>
+  </div>
+
+  <div class="header-badge">✦ SUPPORT CENTER</div>
+</header>
+
+<main class="card">
+
+<div class="eyebrow">
+  <span class="dot"></span>
+  CUSTOMER SUPPORT
+</div>
+
+<h1>
+  Report a <span class="gradient-text">Problem.</span>
+</h1>
+
+<p class="intro">
+  Experiencing unexpected errors, downtime or connection
+  problems? Submit a report and our team will investigate.
 </p>
 
-<form id="reportForm"
-action="https://docs.google.com/forms/d/e/1FAIpQLSfe4JujWDLEiWgdrZ8CZ2Mk2q8_jindh7FWfI1rJafbEFR63Q/formResponse"
-method="POST" target="googleResponse">
+<div class="notice">
+  <div class="notice-icon">🛡️</div>
+  <div>
+    <strong>Your report matters</strong>
+    <p>
+      Every report is reviewed by the BlueRank team.
+      Please provide accurate information to help us
+      investigate your issue.
+    </p>
+  </div>
+</div>
+
+<form
+  id="reportForm"
+  action="https://docs.google.com/forms/d/e/1FAIpQLSfe4JujWDLEiWgdrZ8CZ2Mk2q8_jindh7FWfI1rJafbEFR63Q/formResponse"
+  method="POST"
+  target="googleResponse"
+>
+
+<div class="section-title">
+  <span class="section-number">01</span>
+  Incident details
+</div>
 
 <div class="field">
-<label for="service">Which service? *</label>
+<label for="service">
+  Which service is affected?
+  <span class="required">* REQUIRED</span>
+</label>
+
 <select id="service" name="entry.465529477" required>
-<option value="">Select a service</option>
-<option>BlueRank Website</option>
-<option>BlueRank Primary API</option>
-<option>BlueRank Discord Bot</option>
+  <option value="">Select a service</option>
+  <option value="BlueRank Website">BlueRank Website</option>
+  <option value="BlueRank Primary API">BlueRank Primary API</option>
+  <option value="BlueRank Discord Bot">BlueRank Discord Bot</option>
 </select>
+
+<p class="hint">Select the service where you experienced the problem.</p>
 </div>
 
 <div class="field">
-<label for="description">What is happening? *</label>
-<textarea id="description" name="entry.1310934930"
-placeholder="Describe the problem..." required></textarea>
+<label for="description">
+  What is happening?
+  <span class="required">* REQUIRED</span>
+</label>
+
+<textarea
+  id="description"
+  name="entry.1310934930"
+  placeholder="Describe the issue in detail..."
+  required
+></textarea>
+
+<p class="hint">
+  Explain what happened, what you expected and
+  what actually happened.
+</p>
 </div>
 
 <div class="field">
-<label for="start">When did the issue start? *</label>
-<input type="datetime-local" id="start" required>
-<input type="hidden" id="startValue" name="entry.136306760">
+<label for="start">
+  When did the issue start?
+  <span class="required">* REQUIRED</span>
+</label>
+
+<input
+  type="datetime-local"
+  id="start"
+  required
+>
+
+<input
+  type="hidden"
+  id="startValue"
+  name="entry.136306760"
+>
+
+<p class="hint">
+  Provide the approximate date and time when
+  you first noticed the problem.
+</p>
 </div>
 
 <div class="field">
-<label for="ongoing">Are you still experiencing this issue? *</label>
+<label for="ongoing">
+  Is the issue still happening?
+  <span class="required">* REQUIRED</span>
+</label>
+
 <select id="ongoing" name="entry.1706770384" required>
-<option value="">Select an option</option>
-<option value="Yes">Yes</option>
-<option value="No">No</option>
+  <option value="">Select an option</option>
+  <option value="Yes">Yes, the issue is ongoing</option>
+  <option value="No">No, it has been resolved</option>
 </select>
+
+<p class="hint">
+  Let us know whether the service is still affected.
+</p>
+</div>
+
+<div class="divider"></div>
+
+<div class="section-title">
+  <span class="section-number">02</span>
+  Additional information
 </div>
 
 <div class="field">
-<label for="error">What error message are you receiving?</label>
-<textarea id="error" name="entry.1659802960"
-placeholder="Paste the error message here..."></textarea>
+<label for="error">
+  Error message
+  <span class="optional">OPTIONAL</span>
+</label>
+
+<textarea
+  id="error"
+  name="entry.1659802960"
+  placeholder="Paste any error message here..."
+></textarea>
+
+<p class="hint">
+  If you received an error message, include it here.
+</p>
 </div>
 
 <div class="field">
-<label for="discord">Your Discord username</label>
-<input id="discord" name="entry.780460499" placeholder="Username">
+<label for="discord">
+  Discord username
+  <span class="optional">OPTIONAL</span>
+</label>
+
+<input
+  id="discord"
+  name="entry.780460499"
+  placeholder="Your Discord username"
+>
+
+<p class="hint">
+  We can use this to contact you if necessary.
+</p>
 </div>
 
 <div class="field">
-<label for="email">Your email address</label>
-<input id="email" name="entry.1950477931"
-type="email" placeholder="you@example.com">
+<label for="email">
+  Email address
+  <span class="optional">OPTIONAL</span>
+</label>
+
+<input
+  id="email"
+  name="entry.1950477931"
+  type="email"
+  placeholder="you@example.com"
+>
+
+<p class="hint">
+  Provide an email address if you would like us
+  to receive follow-up questions.
+</p>
 </div>
 
 <div class="field">
-<label for="additional">Additional information</label>
-<textarea id="additional" name="entry.416164103"
-placeholder="Anything else we should know?"></textarea>
+<label for="additional">
+  Additional information
+  <span class="optional">OPTIONAL</span>
+</label>
+
+<textarea
+  id="additional"
+  name="entry.416164103"
+  placeholder="Anything else we should know?"
+></textarea>
+
+<p class="hint">
+  Any other details that might help our investigation.
+</p>
 </div>
 
-<button type="submit" id="submitBtn">Submit Report</button>
+<div class="divider"></div>
+
+<button class="submit-btn" type="submit" id="submitBtn">
+  Submit Report &nbsp; →
+</button>
+
+<p class="privacy">
+  By submitting this form, you agree to provide
+  accurate information about the reported issue.
+  Submissions are reviewed by BlueRank staff.
+</p>
+
 </form>
 
-<div id="success">
-<h2>✓ Report submitted!</h2>
-<p>Thank you for helping us improve BlueRank.
-Our team will review your report.</p>
+<div id="success" role="status">
+  <div class="success-icon">✓</div>
+  <h2>Report submitted!</h2>
+  <p>
+    Thank you for helping us improve BlueRank.
+    Your report has been sent to our reporting form.
+    Our team will review the information.
+  </p>
+  <a class="back-link" href="/report">Submit another report →</a>
 </div>
 
-<div class="footer">BlueRank Services · Customer Support</div>
 </main>
 
-<iframe name="googleResponse" id="googleResponse"
-title="Google Forms response" style="display:none"></iframe>
+<footer class="footer">
+  <strong>BLUERANK SERVICES</strong><br>
+  Customer Support & Incident Reporting<br>
+  © BlueRank Services
+  <br>
+  <a class="back-link" href="https://bluerankservices.statuspage.io/">
+    View Service Status →
+  </a>
+</footer>
+
+</div>
+
+<iframe
+  name="googleResponse"
+  id="googleResponse"
+  title="Google Forms response"
+  style="display:none"
+></iframe>
 
 <script>
 const form = document.getElementById("reportForm");
 const iframe = document.getElementById("googleResponse");
 const button = document.getElementById("submitBtn");
+
 let submitted = false;
 
-form.addEventListener("submit", function(event) {
+form.addEventListener("submit",function(event){
+
   const date = document.getElementById("start").value;
 
-  if (!date) {
+  if(!date){
     event.preventDefault();
     alert("Please select when the issue started.");
     return;
   }
 
   document.getElementById("startValue").value =
-    date.replace("T", " ");
+    date.replace("T"," ");
 
   submitted = true;
   button.disabled = true;
-  button.textContent = "Submitting...";
+  button.textContent = "Submitting report...";
+
 });
 
-iframe.addEventListener("load", function() {
-  if (!submitted) return;
+iframe.addEventListener("load",function(){
+
+  if(!submitted)return;
 
   submitted = false;
+
   form.style.display = "none";
+
   document.getElementById("success").style.display = "block";
-  window.scrollTo({top:0,behavior:"smooth"});
+
+  window.scrollTo({
+    top:0,
+    behavior:"smooth"
+  });
+
 });
+
 </script>
+
 </body>
 </html>`;
+
 
 
 const BACKEND_ORIGIN =
