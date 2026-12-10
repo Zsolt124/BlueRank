@@ -110,6 +110,7 @@ const OFFLINE_STATUSES = new Set([
 const REPORT_HTML = `<!DOCTYPE html>
 <html lang="en">
 <head>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="robots" content="index, follow">
@@ -137,6 +138,7 @@ const REPORT_HTML = `<!DOCTYPE html>
 <meta name="twitter:image" content="https://tjuepost.pages.dev/static/og-image.png">
 
 <style>
+
 :root{
   --green:#32fc8d;
   --purple:#6757f5;
@@ -169,6 +171,7 @@ body{
   min-width:320px;
   min-height:100vh;
   min-height:100dvh;
+
   font-family:Inter,'Segoe UI',Arial,sans-serif;
 
   background:
@@ -356,8 +359,6 @@ h1{
   line-height:1.7;
 }
 
-/* SECTION */
-
 .section-title{
   font-size:15px;
   font-weight:800;
@@ -378,8 +379,6 @@ h1{
   border-radius:8px;
   font-size:12px;
 }
-</style>
-</head>
 
 
 /* FORM */
@@ -553,6 +552,8 @@ input[type="datetime-local"]{
   line-height:1.8;
 }
 
+/* FOOTER */
+
 .footer{
   text-align:center;
   padding:25px 10px;
@@ -576,6 +577,7 @@ input[type="datetime-local"]{
 .back-link:hover{
   text-decoration:underline;
 }
+
 
 /* MOBILE */
 
@@ -772,6 +774,9 @@ input[type="datetime-local"]{
   }
 }
 
+
+</style>
+</head>
 
 <body>
 
@@ -1119,6 +1124,7 @@ iframe.addEventListener("load",function(){
 
 </body>
 </html>`;
+
 
 
 
