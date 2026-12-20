@@ -101,12 +101,6 @@ setTimeout(()=>location.reload(),30000);
 </body>
 </html>`;
 
-const OFFLINE_STATUSES = new Set([
-  502, 503, 504, 520, 521, 522, 523, 524, 530
-]);
-
-
-
 const REPORT_HTML = `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1126,21 +1120,23 @@ iframe.addEventListener("load",function(){
 </html>`;
 
 
-
-
 const BACKEND_ORIGIN =
   "https://shrill-base-ea73.mrzsolt.workers.dev";
+
+const OFFLINE_STATUSES = new Set([
+  502, 504, 520, 521, 522, 523, 524, 530
+]);
 
 function offlineResponse(request) {
   const isApi = new URL(request.url).pathname.startsWith("/api/");
 
   const headers = {
-    "cache-control": "no-store, no-cache, must-revalidate",
-    "retry-after": "30"
+    "Cache-Control": "no-store, no-cache, must-revalidate",
+    "Retry-After": "30"
   };
 
   if (isApi) {
-    headers["content-type"] = "application/json; charset=utf-8";
+    headers["Content-Type"] = "application/json; charset=utf-8";
 
     return new Response(
       request.method === "HEAD"
@@ -1154,7 +1150,7 @@ function offlineResponse(request) {
     );
   }
 
-  headers["content-type"] = "text/html; charset=utf-8";
+  headers["Content-Type"] = "text/html; charset=utf-8";
 
   return new Response(
     request.method === "HEAD" ? null : OFFLINE_HTML,
@@ -1163,36 +1159,72 @@ function offlineResponse(request) {
 }
 
 
+async function isApplication503(response) {
+  if (response.status !== 503) {
+    return false;
+  }
+
+  try {
+    const contentType =
+      response.headers.get("content-type") || "";
+
+    if (!contentType.toLowerCase().includes("application/json")) {
+      return false;
+    }
+
+    const body = await response.clone().json();
+
+    return (
+      body &&
+      body.status_code === 503 &&
+      typeof body.detail === "string"
+    );
+
+  } catch {
+    return false;
+  }
+}
+
 
 export async function onRequest(context) {
+
   const request = context.request;
 
   try {
+
     const incoming = new URL(request.url);
 
     console.log("BlueRank incoming request:", {
       environment: "production",
       hostname: incoming.hostname,
       path: incoming.pathname,
-      method: request.method,
-      userAgent: request.headers.get("user-agent")
+      method: request.method
     });
 
-    // Production hostname protection.
+
+    // 1. HOSTNAME PROTECTION
+
     if (
       incoming.protocol !== "https:" ||
       incoming.hostname !== "tjuepost.pages.dev"
     ) {
-      return new Response("Forbidden", { status: 403 });
+      return new Response("Forbidden", {
+        status: 403
+      });
     }
 
-    
-    // BlueRank customer outage reporting page.
+
+    // 2. REPORT PAGE
+
     if (
       incoming.pathname === "/report" ||
       incoming.pathname === "/report/"
     ) {
-      if (request.method !== "GET" && request.method !== "HEAD") {
+
+      if (
+        request.method !== "GET" &&
+        request.method !== "HEAD"
+      ) {
         return new Response("Method Not Allowed", {
           status: 405,
           headers: {
@@ -1215,7 +1247,8 @@ export async function onRequest(context) {
     }
 
 
-    // Get the server-side proxy secret.
+    // 3. VERIFY PROXY SECRET
+
     const proxySecret =
       context.env.PROXY_SECRET_KEY ||
       context.env.BLUERANK_PROXY_SECRET;
@@ -1224,21 +1257,37 @@ export async function onRequest(context) {
       typeof proxySecret !== "string" ||
       proxySecret.length < 32
     ) {
-      console.error("BlueRank proxy secret is missing or invalid.");
-      return offlineResponse(request);
+
+      console.error("Proxy secret missing or invalid.");
+
+      return new Response("Proxy configuration error", {
+        status: 500,
+        headers: {
+          "Cache-Control": "no-store"
+        }
+      });
     }
 
-    // Production backend.
+
+    // 4. BUILD BACKEND REQUEST
+
     const target = new URL(
       incoming.pathname + incoming.search,
       BACKEND_ORIGIN
     );
 
-    // Preserve original request.
-    const upstreamRequest = new Request(target.toString(), request);
-    const headers = new Headers(upstreamRequest.headers);
+    const upstreamRequest = new Request(
+      target.toString(),
+      request
+    );
 
-    // Remove untrusted forwarding and authentication headers.
+    const headers = new Headers(
+      upstreamRequest.headers
+    );
+
+
+    // 5. REMOVE UNTRUSTED HEADERS
+
     for (const name of [
       "x-forwarded-for",
       "x-real-ip",
@@ -1250,30 +1299,50 @@ export async function onRequest(context) {
       headers.delete(name);
     }
 
-    // Forward verified visitor IP from Cloudflare.
-    const visitorIP = request.headers.get("CF-Connecting-IP");
+
+    // 6. ADD TRUSTED HEADERS
+
+    const visitorIP = request.headers.get(
+      "CF-Connecting-IP"
+    );
 
     if (visitorIP) {
-      headers.set("X-BlueRank-Visitor-IP", visitorIP);
+      headers.set(
+        "X-BlueRank-Visitor-IP",
+        visitorIP
+      );
     }
 
-    // IMPORTANT: Authenticate and select production.
-    headers.set("X-BlueRank-Proxy-Key", proxySecret);
-    headers.set("X-BlueRank-Environment", "production");
+    headers.set(
+      "X-BlueRank-Proxy-Key",
+      proxySecret
+    );
 
-    // Dev Tunnel compatibility.
+    headers.set(
+      "X-BlueRank-Environment",
+      "production"
+    );
+
     headers.set(
       "x-tunnel-skip-anti-phishing-page",
       "true"
     );
 
-    const finalRequest = new Request(upstreamRequest, {
-      headers,
-      redirect: "manual"
-    });
 
-    // Forward request to backend.
+    // 7. SEND REQUEST TO BACKEND
+
+    const finalRequest = new Request(
+      upstreamRequest,
+      {
+        headers,
+        redirect: "manual"
+      }
+    );
+
     const response = await fetch(finalRequest);
+
+
+    // 8. LOG RESPONSE
 
     console.log("BlueRank backend response:", {
       environment: "production",
@@ -1282,40 +1351,54 @@ export async function onRequest(context) {
       contentType: response.headers.get("content-type")
     });
 
-    // Backend unavailable.
-    if (OFFLINE_STATUSES.has(response.status)) {
+
+    // 9. DETECT APPLICATION-LEVEL HTTP 503
+
+    const application503 =
+      await isApplication503(response);
+
+
+    // 10. DETECT INFRASTRUCTURE FAILURES
+
+    if (
+      OFFLINE_STATUSES.has(response.status) ||
+      (
+        response.status === 503 &&
+        !application503
+      )
+    ) {
+
+      console.error("BlueRank infrastructure unavailable:", {
+        status: response.status,
+        path: incoming.pathname
+      });
+
       return offlineResponse(request);
     }
 
-    // Check for empty HTML responses.
-    const acceptsHtml = (
-      request.headers.get("accept") || ""
-    ).includes("text/html");
 
-    if (acceptsHtml && response.ok) {
-      const body = await response.clone().text();
+    // 11. FORWARD ORIGINAL BACKEND RESPONSE
 
-      if (!body.trim()) {
-        console.error("Production backend returned empty HTML.");
-        return offlineResponse(request);
-      }
-    }
-
-    // Prepare response headers.
-    const outHeaders = new Headers(response.headers);
+    const outHeaders = new Headers(
+      response.headers
+    );
 
     outHeaders.delete("content-encoding");
     outHeaders.delete("content-length");
 
-    // Prevent sensitive headers from reaching the client.
     outHeaders.delete("x-bluerank-proxy-key");
     outHeaders.delete("x-blue-rank-visitor-ip");
+    outHeaders.delete("x-bluerank-visitor-ip");
 
-    outHeaders.set("cache-control", "no-store");
+    outHeaders.set(
+      "Cache-Control",
+      "no-store"
+    );
 
-    // Return original backend response.
     return new Response(
-      request.method === "HEAD" ? null : response.body,
+      request.method === "HEAD"
+        ? null
+        : response.body,
       {
         status: response.status,
         statusText: response.statusText,
@@ -1323,13 +1406,18 @@ export async function onRequest(context) {
       }
     );
 
+
   } catch (error) {
+
+    // 12. CONNECTION FAILURE
+
     console.error("BlueRank backend connection failed:", {
       message: error.message,
       name: error.name
     });
 
     return offlineResponse(request);
-  }
-}
 
+  }
+
+}
